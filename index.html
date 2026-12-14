@@ -109,6 +109,24 @@ h1{filter:drop-shadow(0 0 24px rgba(127,140,255,.55));animation:glow 4s ease-in-
 .pw{transition:transform .1s}
 .pw:active{transform:scale(.92)}
 .pw .cdn{position:absolute;inset:0;display:grid;place-items:center;font:800 20px Rubik;color:#fff;z-index:3;text-shadow:0 1px 4px #000;pointer-events:none}
+#fs{position:fixed;left:64px;bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,8,30,.6);pointer-events:auto;font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+body.touch #fs{bottom:auto;top:148px;left:12px}
+body.cutting #pads,body.cutting #top,body.cutting #downmsg,body.cutting #banner{opacity:0!important;transition:opacity .2s}
+#cut{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#cut .lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .25s ease-out}
+#cut .lb.t{top:0}#cut .lb.b{bottom:0}
+#cut.on .lb{height:13vh}
+#cut .lines{position:absolute;inset:0;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,color-mix(in srgb,var(--c) 40%,transparent) 0deg 1.2deg,transparent 1.2deg 7deg);-webkit-mask:radial-gradient(circle,transparent 28%,#000 70%);mask:radial-gradient(circle,transparent 28%,#000 70%);transition:opacity .25s}
+#cut.on .lines{opacity:.8;animation:spinl 6s linear infinite}
+@keyframes spinl{to{transform:rotate(360deg) scale(1.2)}}
+#cut .cc{position:absolute;left:0;bottom:16vh;padding:14px 48px 14px 28px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 50%,transparent) 70%,transparent);transform:translateX(-110%) skewX(-12deg);transition:transform .35s cubic-bezier(.2,1.4,.4,1);display:grid}
+#cut.on .cc{transform:translateX(0) skewX(-12deg)}
+#cut .cc b{font:700 clamp(14px,2.4vw,20px) Rubik,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fff;text-shadow:0 2px 6px #000;transform:skewX(12deg)}
+#cut .cc span{font:900 clamp(30px,7vw,64px)/1.05 Cinzel,serif;color:#fff;text-shadow:0 0 24px var(--c),0 3px 10px #000;transform:skewX(12deg)}
+#cut .fl{position:absolute;inset:0;background:var(--c);opacity:0}
+#cut.on .fl{animation:cutfl .5s ease-out}
+@keyframes cutfl{0%{opacity:.7}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#cut.on .lines{animation:none}}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif}
 @media (pointer:fine){#zone,#stick{display:none}}
 </style>
@@ -127,9 +145,10 @@ h1{filter:drop-shadow(0 0 24px rgba(127,140,255,.55));animation:glow 4s ease-in-
   <div id="stick" class="hide"><div id="knob"></div></div>
   <div id="pads"></div>
   <button id="mute" aria-label="Sound on or off">SND</button>
+  <button id="fs" aria-label="Full screen">⛶</button>
   <div id="downmsg"></div>
 </div>
-<div id="dark"></div><div id="flash"></div>
+<div id="cut"><div class="fl"></div><div class="lines"></div><div class="lb t"></div><div class="lb b"></div><div class="cc"><b id="cutH"></b><span id="cutU"></span></div></div><div id="dark"></div><div id="flash"></div>
 <div id="hurt"></div>
 <div id="banner"></div>
 
@@ -138,6 +157,7 @@ h1{filter:drop-shadow(0 0 24px rgba(127,140,255,.55));animation:glow 4s ease-in-
     <h1>Void Warden</h1>
     <p class="tag">Ten heroes. One moonlit arena. An endless night of monsters.</p>
     <div class="row"><button class="btn main" id="start">Start trial</button></div>
+    <div class="row"><button class="btn" id="fs2">⛶ Full screen</button></div>
     <div class="panel" style="text-align:left"><b id="plvT">Player level 1</b><div class="bar xp"><i id="plvBar"></i></div><p class="note" id="plvN" style="margin-top:6px"></p></div>
     <p class="note" id="best"></p>
   </div>
@@ -517,6 +537,15 @@ function sfx(f1,f2,dur,type='sine',vol=.15){
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);}catch(e){}
 }
 function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+function fsOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function toggleFS(){initAudio();const d=document.documentElement;
+  try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+    const r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r){showBanner('Full screen is not supported here');return;}
+    const pr=r.call(d,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>showBanner('Full screen was blocked here'));
+    try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}catch(e){showBanner('Full screen is not supported here');}}
+function fsLabel(){const on=fsOn();$('fs').textContent=on?'✕':'⛶';$('fs2').textContent=on?'✕ Exit full screen':'⛶ Full screen';}
+$('fs').onclick=toggleFS;$('fs2').onclick=toggleFS;document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&e.key.toLowerCase()==='p')toggleFS();});
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'OFF':'SND';};
 
 /* ---------- state ---------- */
@@ -859,12 +888,16 @@ function aim(){
   if(best){const dx=(best.x-me.x)/(bd||1),dz=(best.z-me.z)/(bd||1),r=Math.min(bd,14);return{dx,dz,tx:me.x+dx*r,tz:me.z+dz*r};}
   const dx=Math.sin(me.ry),dz=Math.cos(me.ry);return{dx,dz,tx:me.x+dx*8,tz:me.z+dz*8};
 }
+let cutT=0,cutTot=0;const cutEl=$('cut');
+function startCut(D){const C=CH[me.ch];cutEl.style.setProperty('--c',C.css);$('cutH').textContent=C.name+' · Ultimate';$('cutU').textContent=D.n;
+  cutTot=cutT=(net?D.charge:D.charge/.5)+.35;cutEl.classList.remove('on');void cutEl.offsetWidth;cutEl.classList.add('on');document.body.classList.add('cutting');sfx(80,400,.5,'sawtooth',.1);sfx(1200,2400,.3,'triangle',.06);}
+function endCut(){cutT=0;cutEl.classList.remove('on');document.body.classList.remove('cutting');}
 function tryCast(a){
   if(mode!=='play'||!G||G.st!=='play'||me.dn||me.charge>0)return;
   if(a===5){if(me.ult<100)return;}else if(a>0&&me.cd[a]>0)return;
   const D=slotDef(me.ch,a);const A=aim();me.ry=Math.atan2(A.dx,A.dz);
   if(a===5)me.ult=0;else{me.cd[a]=D.cd;me.ult=Math.min(100,me.ult+6);}
-  if(D.charge){me.charge=D.charge;me.pend=a;me.pendAim=A;if(a===5){me.sh=Math.max(me.sh,D.charge+.2);showBanner(D.n);sfx(100,800,D.charge,'sine',.12);}else sfx(200,700,.5,'sine',.08);return;}
+  if(D.charge){me.charge=D.charge;me.pend=a;me.pendAim=A;if(a===5){me.sh=Math.max(me.sh,D.charge+.2);startCut(D);sfx(100,800,D.charge,'sine',.12);}else sfx(200,700,.5,'sine',.08);return;}
   fire(a,A);
 }
 function fire(a,A){
@@ -1072,7 +1105,8 @@ renderChars();bestLine();
 let last=performance.now(),camX=0,camZ=0,menuT=0;
 function frame(t){
   requestAnimationFrame(frame);
-  const dt=Math.min(.05,(t-last)/1000);last=t;
+  let dt=Math.min(.05,(t-last)/1000);last=t;const rdt=dt;
+  if(cutT>0){cutT-=rdt;if(!net)dt*=.5;if(cutT<=0||mode!=='play'||me.dn)endCut();}
   if(mode==='play'){
     if(joinWait>0)joinWait-=dt;
     netRecv();stepMe(dt);
@@ -1099,7 +1133,11 @@ function frame(t){
   stepParts(dt);
   if(mode==='play'&&!me.dn&&G){const a=aim();aimRing.visible=true;aimRing.position.set(a.tx,.06,a.tz);aimRing.rotation.z+=dt;}else aimRing.visible=false;
   if(mode==='play'){const port=camera.aspect<1;const oy=port?27:18,oz=port?17:13;camX+=(me.x-camX)*Math.min(1,dt*6);camZ+=(me.z-camZ)*Math.min(1,dt*6);
-    shake=Math.max(0,shake-dt*1.5);const s=shake*shake;camera.position.set(camX+rnd(-s,s),oy+rnd(-s,s),camZ+oz);camera.lookAt(camX,1,camZ);}
+    shake=Math.max(0,shake-dt*1.5);const s=shake*shake;camera.position.set(camX+rnd(-s,s),oy+rnd(-s,s),camZ+oz);camera.lookAt(camX,1,camZ);
+    if(cutT>0){const el=cutTot-cutT,b=Math.min(1,el/.3,cutT/.35),e=b*b*(3-2*b),pr=el/cutTot,ang=me.ry-.7+pr*1.4,dist=6-pr*2.2;
+      const cx=me.x+Math.sin(ang)*dist,cz=me.z+Math.cos(ang)*dist,cy=1.6+pr*1.2;
+      camera.position.set(camera.position.x+(cx-camera.position.x)*e,camera.position.y+(cy-camera.position.y)*e,camera.position.z+(cz-camera.position.z)*e);
+      const lx=camX+(me.x-camX)*e,ly=1+(2.1-1)*e,lz=camZ+(me.z-camZ)*e;camera.lookAt(lx,ly,lz);}}
   else{const a=menuT*.12;camera.position.set(Math.sin(a)*12,6.5,Math.cos(a)*12);camera.lookAt(0,2.4,0);}
   renderer.render(scene,camera);
 }
