@@ -438,7 +438,7 @@ function makeHero(ch){
     const cp=mesh(new THREE.PlaneGeometry(.95,1.7,1,3),cm,0,-.85,0);cape.add(cp);if(ch===8){const sm=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<10;i++)cape.add(mesh(geo.ico,sm,rnd(-.4,.4),rnd(-1.6,-.1),-.02,.03));}body.add(cape);}
   const sh=mesh(geo.circle,new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}),0,.03,0,.9);sh.rotation.x=-Math.PI/2;g.add(sh);
   const aura=new THREE.Mesh(new THREE.RingGeometry(.95,1.1,40),new THREE.MeshBasicMaterial({color:new THREE.Color(C.css),transparent:true,opacity:.55,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));aura.rotation.x=-Math.PI/2;aura.position.y=.05;g.add(aura);
-  g.userData={body,armL,armR,legL,legR,arm2L,arm2R,orb,cape,aura,ph:Math.random()*9,mv:0,lw:0,hit:0};
+  g.userData={body,armL,armR,legL,legR,arm2L,arm2R,orb,cape,aura,ph:Math.random()*9,mv:0,lw:0,hit:0,ch,cut:-1};
   return g;
 }
 const PORTRAITS=(()=>{const out=[];try{
@@ -988,6 +988,22 @@ function stepMe(dt){
   for(const v of views.values()){const T=MT[v.t];if(T.ranged||v.stun)continue;const dd=Math.hypot(v.x-me.x,v.z-me.z);if(dd<T.range+.55&&now-v.lastAtk>T.cd){v.lastAtk=now;v.atk=.3;damageMe(T.dmg);}}
   for(const v of eviews.values())if(!v.hit&&Math.hypot(v.x-me.x,v.z-me.z)<1){v.hit=true;v.mesh.visible=false;damageMe(MT.wisp.dmg);}
 }
+function cutPose(u,pr,T){const w=Math.min(1,pr*7),S=Math.sin,P=Math.PI;
+  const L=(o,k,v)=>{if(o)o[k]=o[k]*(1-w)+v*w;};const R=(o,x,y,z)=>{if(!o)return;L(o.rotation,'x',x);L(o.rotation,'y',y);L(o.rotation,'z',z);};
+  const B=u.body,aL=u.armL,aR=u.armR,lL=u.legL,lR=u.legR;let by=0;
+  switch(u.ch){
+    case 0:R(aR,-3.05,0,.15);R(aL,-1.5,0,-.35);R(B,-.08,0,0);by=.35+S(T*3)*.08;break;
+    case 1:R(B,.35,-.5,0);R(aR,-2.7,0,.7);R(aL,-1.1,0,-.5);R(lL,-.5,0,0);R(lR,.4,0,0);by=-.12;break;
+    case 2:if(pr<.75){R(aL,-3,0,-.35);R(aR,-3,0,.35);R(B,-.2,0,0);by=.1;}else{R(aL,-.5,0,-.2);R(aR,-.5,0,.2);R(B,.55,0,0);by=-.25;}break;
+    case 3:R(B,0,-1.2,0);R(aL,-1.57,0,-.1);R(aR,-1.5,0,.2+pr*.9);break;
+    case 4:R(B,.1,1.25,S(T*4)*.12);R(aL,0,0,-1.45);R(aR,0,0,1.45);R(lL,-.35,0,0);R(lR,.35,0,0);by=-.15+S(T*4)*.06;break;
+    case 5:if(pr<.4){R(aL,-1.6,0,-.2);R(aR,-1.6,0,.2);}else{R(aL,-.3,0,-1.9);R(aR,-.3,0,1.9);}R(B,-.22,0,0);break;
+    case 6:if(pr<.85){R(B,-.28,.3,0);R(aR,-2.9,0,.4);R(aL,-.9,0,-.6);}else{R(B,.35,-.2,0);R(aR,-1.2,0,.1);R(aL,.4,0,-.3);}break;
+    case 7:R(B,.3,0,0);R(aL,-.6,0,-1.25);R(aR,-.6,0,1.25);R(u.arm2L,-.4,0,-2.2);R(u.arm2R,-.4,0,2.2);R(lL,-.45,0,0);R(lR,.3,0,0);by=-.18;break;
+    case 8:R(aL,-.4,0,-2.4);R(aR,-.4,0,2.4);R(lL,-1.3,0,0);R(lR,-1.3,0,0);R(B,-.1,T*.6%(2*P)*0,0);by=1.1+S(T*2)*.15;break;
+    case 9:if(pr<.55){R(aL,-1.3,0,.45);R(aR,-1.3,0,-.45);R(B,.2,0,0);by=S(T*8)*.05;}else{const j=S(T*35);R(aL,-1.57+j*.35,0,.25);R(aR,-1.57-j*.35,0,-.25);R(B,.25,j*.25,0);}break;
+  }
+  B.position.y+=by*w;}
 function poseHero(m,walk,ry,atk,dn,charge){
   const u=m.userData,T=performance.now()/1000+u.ph;m.rotation.y=ry;
   if(u.orb){u.orb.rotation.y=T*1.6;u.orb.position.y=1.6+Math.sin(T*2)*.15;}
@@ -1003,6 +1019,7 @@ function poseHero(m,walk,ry,atk,dn,charge){
   if(u.arm2L){u.arm2L.rotation.x=act?-1.2:s*.45*mv+br*.08;u.arm2R.rotation.x=act?-1.7:-s*.45*mv-br*.08;}
   if(u.cape)u.cape.rotation.x=.12+mv*.55+Math.sin(T*3+walk)*.06*(.4+mv);
   u.body.position.y=Math.abs(Math.cos(walk))*.12*mv+br*.025*(1-mv)+(charge>0?.15+Math.sin(T*20)*.02:0);
+  if(u.cut>=0)cutPose(u,u.cut,T);
   const sc=1+hr*.12;u.body.scale.setScalar((m.userData.bs||(m.userData.bs=u.body.scale.x))*sc);
 }
 
@@ -1178,7 +1195,7 @@ function frame(t){
   for(const r of remotes.values()){const ox=r.x,oz=r.z,k=1-Math.exp(-12*dt);if(Math.hypot(r.tx-r.x,r.tz-r.z)>6){r.x=r.tx;r.z=r.tz;}r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;
     const sp=Math.hypot(r.x-ox,r.z-oz)/dt;r.walk=sp>.5?r.walk+dt*10:0;r.mesh.position.set(r.x,0,r.z);poseHero(r.mesh,r.walk,r.ry,r.a?1:0,r.dn,0);}
   me.atkT=Math.max(0,me.atkT-dt);
-  meMesh.position.set(me.x,0,me.z);poseHero(meMesh,me.walk,me.ry,me.atkT,me.dn,me.charge);
+  meMesh.position.set(me.x,0,me.z);meMesh.userData.cut=cutT>0?clamp((cutTot-cutT)/cutTot,0,1):-1;poseHero(meMesh,me.walk,me.ry,me.atkT,me.dn,me.charge);
   if(me.charge>0&&Math.random()<.8){const a=rnd(0,TAU),c=me.pend===5?slotDef(me.ch,5).col:(Math.random()<.5?0x46c8ff:0xff4d5e);part(me.x+Math.cos(a)*2.2,rnd(1,2.6),me.z+Math.sin(a)*2.2,c,-Math.cos(a)*5,0,-Math.sin(a)*5,.4,.18);}
   for(let i=fx.length-1;i>=0;i--)if(!fx[i](dt))fx.splice(i,1);
   stepParts(dt);
