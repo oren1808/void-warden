@@ -796,7 +796,7 @@ function poseHero(m,walk,ry,atk,dn,charge){
 /* ---------- networking (room capability) ---------- */
 let room=null,roomReady=false;
 const NETOK_CL='Co-op ready. Host a room, then friends open this same game and type your code.';
-const NETOK_P2P='Online co-op ready. Host a room and send the code to friends. Some school or work Wi-Fi blocks it.';
+const NETOK_P2P='Online co-op ready. Host a room and send the code to friends. Everyone must open this same website (not claude.ai). Some school or work Wi-Fi blocks it.';
 let NETOK=NETOK_CL;
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s);});}
@@ -840,7 +840,7 @@ const CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 async function goNet(code,creating){
   $('netnote').textContent='Joining room '+code+'…';
   try{net=room.p2p?await room.join(code,creating):await room.join('vw-'+code.toLowerCase());}
-  catch(e){const t=e&&e.type;$('netnote').textContent=t==='peer-unavailable'?'No room with code '+code+'. Check the code and try again.':t==='unavailable-id'?'That code is taken. Press Host again.':t==='timeout'?'Could not reach room '+code+'. Check the code. Some networks block co-op.':'Could not connect to the room. Try again.';net=null;return false;}
+  catch(e){const t=e&&e.type;$('netnote').textContent=t==='peer-unavailable'?'No room with code '+code+'. Check the code and try again.':t==='unavailable-id'?'That code is taken. Press Host again.':t==='timeout'?'Could not reach room '+code+'. Check the code. Some networks block co-op.':t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'?'Could not reach the co-op server. Check your internet and try again.':t==='browser-incompatible'?'This browser does not support co-op. Try Chrome.':'Could not connect to the room ('+(t||(e&&e.message)||'error')+'). Try again.';net=null;return false;}
   roomCode=code;me.j=creating?Date.now():Date.now()+1e12;joinWait=creating?0:3;return true;
 }
 let sendT=0;
@@ -930,7 +930,8 @@ function toMenu(){if(net){net.leave().catch(()=>{});net=null;}for(const r of rem
   $('hud').classList.add('hide');$('over').classList.add('hide');bestLine();show('title');if(room)$('netnote').textContent=NETOK;}
 $('solo').onclick=()=>{initAudio();net=null;joinWait=0;startPlay();};
 $('host').onclick=async()=>{initAudio();if(!room)return;let c='';for(let i=0;i<4;i++)c+=CODECH[Math.floor(Math.random()*CODECH.length)];if(await goNet(c,true)){startPlay();showBanner('Room '+c);}};
-$('join').onclick=async()=>{initAudio();const c=$('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c==='L100'){prof.lv=Math.max(prof.lv,100);prof.xp=0;store.set('vw-prof',prof);$('code').value='';renderChars();bestLine();$('netnote').textContent='Player level set to 100. Every hero is unlocked!';return;}if(!room)return;if(c.length!==4){$('netnote').textContent='Type the 4-letter room code from your friend.';return;}if(await goNet(c,false))startPlay();};
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('join').click();}});
+$('join').onclick=async()=>{initAudio();const c=$('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c==='L100'){prof.lv=Math.max(prof.lv,100);prof.xp=0;store.set('vw-prof',prof);$('code').value='';renderChars();bestLine();$('netnote').textContent='Player level set to 100. Every hero is unlocked!';return;}if(!room){$('netnote').textContent=roomReady?'Co-op could not load on this network. Solo still works.':'Co-op is still loading. Try again in a few seconds.';return;}if(c.length!==4){$('netnote').textContent='Type the 4-letter room code from your friend.';return;}if(await goNet(c,false))startPlay();};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('join').click();});
 if(isTouch){$('helpPC').classList.add('hide');$('helpTouch').classList.remove('hide');}
 renderChars();bestLine();
