@@ -126,7 +126,31 @@ body.cutting #pads,body.cutting #top,body.cutting #downmsg,body.cutting #banner{
 #cut .fl{position:absolute;inset:0;background:var(--c);opacity:0}
 #cut.on .fl{animation:cutfl .5s ease-out}
 @keyframes cutfl{0%{opacity:.7}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){#cut.on .lines{animation:none}}
+#cutX{position:absolute;left:0;right:0;top:20vh;text-align:center;font:900 clamp(28px,8vw,72px) Cinzel,serif;color:#fff;text-shadow:0 0 30px var(--c),0 4px 12px #000;letter-spacing:.06em}
+#cut[data-k=flame] .lines{background:linear-gradient(0deg,rgba(255,80,10,.75),rgba(255,160,40,.25) 40%,transparent 70%);-webkit-mask:none;mask:none;animation:flick .12s steps(2) infinite}
+@keyframes flick{50%{opacity:.55}}
+#cut[data-k=quake] .lines{background:radial-gradient(circle,transparent 35%,rgba(90,60,30,.85));-webkit-mask:none;mask:none;animation:none}
+#cut[data-k=quake].on{animation:qk .09s linear infinite}
+@keyframes qk{25%{transform:translate(4px,-3px)}75%{transform:translate(-4px,3px)}}
+#cut[data-k=storm].on .fl{background:#fff;animation:strobe .9s steps(1) 2}
+@keyframes strobe{0%,20%,45%{opacity:.85}10%,30%,60%,100%{opacity:0}}
+#cut[data-k=storm] .lines{background:radial-gradient(circle,transparent 30%,rgba(20,60,60,.8));-webkit-mask:none;mask:none;animation:none}
+#cut[data-k=wave] .lines{background:repeating-linear-gradient(0deg,rgba(60,180,255,.35) 0 10px,transparent 10px 34px);-webkit-mask:linear-gradient(0deg,#000,transparent 60%);mask:linear-gradient(0deg,#000,transparent 60%);animation:wv 1s linear infinite}
+@keyframes wv{to{background-position:0 -68px}}
+#cut[data-k=scan] .lines{background:repeating-linear-gradient(0deg,rgba(255,40,40,.22) 0 2px,transparent 2px 6px),radial-gradient(circle,transparent 30%,rgba(60,0,0,.7));-webkit-mask:none;mask:none;animation:sc .5s linear infinite}
+@keyframes sc{to{background-position:0 12px,0 0}}
+#cut[data-k=scan] #cutX{font-family:Rubik,monospace;color:#ff4040;font-size:clamp(20px,4vw,36px);letter-spacing:.35em;animation:blink .25s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
+#cut[data-k=boom] .lines{background:radial-gradient(circle,rgba(255,200,60,.15) 20%,rgba(255,90,0,.7));-webkit-mask:none;mask:none;animation:pulseb .3s ease-in-out infinite alternate}
+@keyframes pulseb{to{opacity:.4}}
+#cut[data-k=slash] .lines{background:repeating-linear-gradient(-28deg,transparent 0 60px,rgba(255,50,70,.9) 60px 63px,transparent 63px 140px);-webkit-mask:none;mask:none;animation:sl .18s linear infinite}
+@keyframes sl{to{background-position:140px 0}}
+#cut[data-k=cosmic] .lines{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#e07bff,transparent),radial-gradient(1.5px 1.5px at 85% 20%,#7bdcff,transparent),radial-gradient(circle,transparent 30%,rgba(30,0,60,.9));background-size:220px 220px,180px 180px,260px 260px,200px 200px,100% 100%;-webkit-mask:none;mask:none;animation:cz 3s linear infinite}
+@keyframes cz{to{background-position:220px 110px,-180px 90px,130px -260px,-100px 200px,0 0}}
+#cut[data-k=snow] .lines{background:radial-gradient(3px 3px at 20% 20%,#fff,transparent),radial-gradient(2px 2px at 60% 50%,#fff,transparent),radial-gradient(4px 4px at 80% 10%,#dff,transparent),radial-gradient(circle,transparent 40%,rgba(120,200,255,.5));background-size:120px 120px,90px 90px,160px 160px,100% 100%;-webkit-mask:none;mask:none;animation:sn 1.2s linear infinite}
+@keyframes sn{to{background-position:-30px 120px,20px 90px,-40px 160px,0 0}}
+#cut[data-k=snow] #cutX{color:#ffef5a;text-shadow:0 0 20px #ff3b3b,0 4px 10px #000}
+@media (prefers-reduced-motion:reduce){#cut.on .lines,#cut.on{animation:none!important}}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Cinzel,serif}
 @media (pointer:fine){#zone,#stick{display:none}}
 </style>
@@ -148,7 +172,7 @@ body.cutting #pads,body.cutting #top,body.cutting #downmsg,body.cutting #banner{
   <button id="fs" aria-label="Full screen">⛶</button>
   <div id="downmsg"></div>
 </div>
-<div id="cut"><div class="fl"></div><div class="lines"></div><div class="lb t"></div><div class="lb b"></div><div class="cc"><b id="cutH"></b><span id="cutU"></span></div></div><div id="dark"></div><div id="flash"></div>
+<div id="cut"><div class="fl"></div><div class="lines"></div><div class="lb t"></div><div class="lb b"></div><div class="cc"><b id="cutH"></b><span id="cutU"></span></div><div id="cutX"></div></div><div id="dark"></div><div id="flash"></div>
 <div id="hurt"></div>
 <div id="banner"></div>
 
@@ -889,7 +913,34 @@ function aim(){
   const dx=Math.sin(me.ry),dz=Math.cos(me.ry);return{dx,dz,tx:me.x+dx*8,tz:me.z+dz*8};
 }
 let cutT=0,cutTot=0;const cutEl=$('cut');
-function startCut(D){const C=CH[me.ch];cutEl.style.setProperty('--c',C.css);$('cutH').textContent=C.name+' · Ultimate';$('cutU').textContent=D.n;
+const CUTK=['void','flame','quake','storm','wave','scan','boom','slash','cosmic','snow'];
+function cutText(ch,pr){if(ch===5)return pr>.15?'TARGET LOCKED':'';if(ch===6)return pr<.3?'3':pr<.6?'2':pr<.9?'1':'BOOM!';if(ch===9)return pr<.55?'READY…':'FIGHT!';if(ch===8)return pr>.6?'∞':'';return '';}
+function cutCam(ch,pr,ry){const P=Math.PI,s=Math.sin;let a=ry-.7+pr*1.4,d=6-pr*2.2,y=1.6+pr*1.2,ly=2.1;
+  if(ch===0){a=ry+.5-pr*1;d=4.2;y=.5+pr*.6;ly=2.7;}
+  else if(ch===1){a=ry+1.7-pr*3.4;d=4.5;y=1.8;}
+  else if(ch===2){a=ry;d=7-pr*3;y=.35;ly=3.1;}
+  else if(ch===3){a=ry;d=1+pr*5;y=15-pr*12;}
+  else if(ch===4){a=ry+P-pr*P;d=5;y=2+s(pr*P)*1.5;}
+  else if(ch===5){a=ry;d=8-pr*5;y=2.4;ly=2.4;}
+  else if(ch===6){a=ry+s(pr*22)*.14;d=5;y=2+s(pr*27)*.25;}
+  else if(ch===7){const k=Math.min(2,Math.floor(pr*3));a=ry+[-1,1,0][k];d=[3.2,3.2,5][k];y=[1.4,3.2,2][k];ly=[2.2,1.8,2.1][k];}
+  else if(ch===8){a=ry+pr*.9;d=3+pr*10;y=2+pr*7;}
+  else if(ch===9){a=ry+.35;d=4.6-Math.abs(s(pr*P*5))*1;y=1.7+Math.abs(s(pr*P*5))*.3;}
+  return [a,d,y,ly];}
+let cutLastTxt='';
+function cutProps(ch,pr){const x=me.x,z=me.z,R=()=>rnd(0,TAU);let a,r;
+  if(ch===0){for(let i=0;i<3;i++){a=R();r=rnd(1.5,4);part(x+Math.cos(a)*r,rnd(0,1),z+Math.sin(a)*r,i?0xb9a8ff:0xffffff,0,rnd(2,5),0,1,.12);}}
+  else if(ch===1){for(let i=0;i<4;i++){a=R();r=rnd(.8,2.2);part(x+Math.cos(a)*r,.2,z+Math.sin(a)*r,i%2?0xff7a2f:0xffc040,0,rnd(3,7),0,.6,.22);}}
+  else if(ch===2){if(Math.random()<.5){a=R();r=rnd(2,4);part(x+Math.cos(a)*r,0,z+Math.sin(a)*r,0x9a8a6a,0,rnd(3,6),0,.9,rnd(.25,.5),-3);}shake=Math.max(shake,.3);}
+  else if(ch===3){if(Math.random()<.12){a=R();r=rnd(2,5);boltFx(x+Math.cos(a)*r,z+Math.sin(a)*r,0xfff36b);}}
+  else if(ch===4){a=pr*TAU*3;for(let i=0;i<3;i++){const b=a+i*2.1;part(x+Math.cos(b)*2.5,.3+pr*2,z+Math.sin(b)*2.5,0x4fd0ff,-Math.sin(b)*4,rnd(1,3),Math.cos(b)*4,.6,.25);}}
+  else if(ch===5){if(Math.random()<.3)ringFx(x,z,rnd(2,5),0xff3b3b,.4,rnd(.1,2.5));}
+  else if(ch===6){for(let i=0;i<2;i++){a=R();part(x+Math.cos(a)*.6,2.4,z+Math.sin(a)*.6,0xffd060,Math.cos(a)*rnd(2,5),rnd(1,4),Math.sin(a)*rnd(2,5),.35,.12,6);}if(Math.random()<.08)boomFx(x+rnd(-5,5),z+rnd(-5,5),2,0xff8a2a);}
+  else if(ch===7){if(Math.random()<.4)cutFx(x+rnd(-3,3),z+rnd(-3,3),0xff3a4a,rnd(2.5,4.5));}
+  else if(ch===8){for(let i=0;i<4;i++){const b=pr*9+i*1.57+rnd(-.2,.2),rr=1.5+((pr*3+i*.25)%1)*5;part(x+Math.cos(b)*rr,2+rnd(-.3,.3),z+Math.sin(b)*rr,[0xe07bff,0x7bdcff,0xffffff,0xffb26b][i],-Math.sin(b)*3,0,Math.cos(b)*3,.5,.14);}}
+  else if(ch===9){for(let i=0;i<3;i++)part(x+rnd(-6,6),rnd(4,7),z+rnd(-6,6),0xffffff,rnd(-1,1),-3,rnd(-1,1),1.2,.12);if(pr>.55&&Math.random()<.35){a=me.ry+rnd(-.6,.6);punchFx(x,z,x+Math.sin(a)*3,z+Math.cos(a)*3,0x7fe3ff);}}
+  const t=cutText(ch,pr);if(t!==cutLastTxt){cutLastTxt=t;$('cutX').textContent=t;}}
+function startCut(D){const C=CH[me.ch];cutEl.style.setProperty('--c',C.css);cutEl.dataset.k=CUTK[me.ch]||'void';cutLastTxt='';$('cutX').textContent='';$('cutH').textContent=C.name+' · Ultimate';$('cutU').textContent=D.n;
   cutTot=cutT=(net?D.charge:D.charge/.5)+.35;cutEl.classList.remove('on');void cutEl.offsetWidth;cutEl.classList.add('on');document.body.classList.add('cutting');sfx(80,400,.5,'sawtooth',.1);sfx(1200,2400,.3,'triangle',.06);}
 function endCut(){cutT=0;cutEl.classList.remove('on');document.body.classList.remove('cutting');}
 function tryCast(a){
@@ -1134,10 +1185,10 @@ function frame(t){
   if(mode==='play'&&!me.dn&&G){const a=aim();aimRing.visible=true;aimRing.position.set(a.tx,.06,a.tz);aimRing.rotation.z+=dt;}else aimRing.visible=false;
   if(mode==='play'){const port=camera.aspect<1;const oy=port?27:18,oz=port?17:13;camX+=(me.x-camX)*Math.min(1,dt*6);camZ+=(me.z-camZ)*Math.min(1,dt*6);
     shake=Math.max(0,shake-dt*1.5);const s=shake*shake;camera.position.set(camX+rnd(-s,s),oy+rnd(-s,s),camZ+oz);camera.lookAt(camX,1,camZ);
-    if(cutT>0){const el=cutTot-cutT,b=Math.min(1,el/.3,cutT/.35),e=b*b*(3-2*b),pr=el/cutTot,ang=me.ry-.7+pr*1.4,dist=6-pr*2.2;
-      const cx=me.x+Math.sin(ang)*dist,cz=me.z+Math.cos(ang)*dist,cy=1.6+pr*1.2;
+    if(cutT>0){const el=cutTot-cutT,b=Math.min(1,el/.3,cutT/.35),e=b*b*(3-2*b),pr=clamp(el/cutTot,0,1),[ang,dist,cy,ly0]=cutCam(me.ch,pr,me.ry);cutProps(me.ch,pr);
+      const cx=me.x+Math.sin(ang)*dist,cz=me.z+Math.cos(ang)*dist;
       camera.position.set(camera.position.x+(cx-camera.position.x)*e,camera.position.y+(cy-camera.position.y)*e,camera.position.z+(cz-camera.position.z)*e);
-      const lx=camX+(me.x-camX)*e,ly=1+(2.1-1)*e,lz=camZ+(me.z-camZ)*e;camera.lookAt(lx,ly,lz);}}
+      const lx=camX+(me.x-camX)*e,ly=1+(ly0-1)*e,lz=camZ+(me.z-camZ)*e;camera.lookAt(lx,ly,lz);}}
   else{const a=menuT*.12;camera.position.set(Math.sin(a)*12,6.5,Math.cos(a)*12);camera.lookAt(0,2.4,0);}
   renderer.render(scene,camera);
 }
