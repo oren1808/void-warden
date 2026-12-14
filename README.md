@@ -1,6 +1,6 @@
 # Void Warden
 
-3D browser action game with 9 heroes and online co-op.
+3D browser action game with 10 heroes and online co-op.
 
 Play: https://oren1808.github.io/void-warden/
 
