@@ -4,4 +4,4 @@
 
 Play: https://oren1808.github.io/void-warden/
 
-Co-op on the web uses PeerJS (peer-to-peer). The player who presses Host keeps the room alive; if they leave, the room closes.
+Co-op on the web sends game updates through free public MQTT servers (EMQX and HiveMQ). The host runs the monsters; if they leave, another player takes over.

@@ -796,43 +796,42 @@ function poseHero(m,walk,ry,atk,dn,charge){
 /* ---------- networking (room capability) ---------- */
 let room=null,roomReady=false;
 const NETOK_CL='Co-op ready. Host a room, then friends open this same game and type your code.';
-const NETOK_P2P='Online co-op ready. Host a room and send the code to friends. Everyone must open this same website (not claude.ai). Some school or work Wi-Fi blocks it.';
+const NETOK_P2P='Online co-op ready. Host a room and send the code to friends. Everyone must open this same website (not claude.ai).';
 let NETOK=NETOK_CL;
-const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const MQTT_URL='https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js';
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s);});}
-/* Web version: a small peer-to-peer room. The room creator is the hub; everyone sends presence to the hub and the hub sends everyone the others' presence. */
-function p2pRoom(){
-  const PFX='vwarden7-';
+/* Web version: rooms go through free public message servers (MQTT over secure websockets).
+   Every player connects to all servers it can reach and publishes its presence to each, so two players meet even if one server is blocked for one of them. */
+function webRoom(){
+  const BROKERS=window.VW_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
   return {p2p:true,join(code,create){return new Promise((res,rej)=>{
-    const hubId=PFX+code.toLowerCase(),others=new Map(),conns=new Map();let mine=null,hub=null,done=false;
-    const opts=Object.assign({debug:0},window.VW_PEER_OPTS||{});
-    const peer=create?new Peer(hubId,opts):new Peer(opts);
-    const fail=e=>{if(done)return;done=true;try{peer.destroy();}catch(_){}rej(e);};
-    const timer=setTimeout(()=>fail({type:'timeout'}),10000);
-    const ok=()=>{if(done)return;done=true;clearTimeout(timer);res(api);};
+    const T='vwarden7/'+code.toLowerCase()+'/',myId=Math.random().toString(36).slice(2,10);
+    const others=new Map(),clis=[];let done=false,ready=false,lastPub=0,left=false;
+    const fail=type=>{if(done)return;done=true;clearTimeout(tNet);clearTimeout(tRoom);for(const c of clis)try{c.end(true);}catch(e){}rej({type});};
+    const ok=()=>{if(done)return;done=true;clearTimeout(tNet);clearTimeout(tRoom);res(api);};
+    const fresh=()=>{const now=Date.now();let n=0;for(const v of others.values())if(now-v.t<6000)n++;return n;};
+    let tRoom=null;
+    const tNet=setTimeout(()=>fail('network'),12000);
+    const onReady=()=>{if(ready)return;ready=true;clearTimeout(tNet);
+      if(create){tRoom=setTimeout(()=>{fresh()?fail('unavailable-id'):ok();},1500);}
+      else{const t0=Date.now();const chk=()=>{if(done)return;if(fresh())return ok();if(Date.now()-t0>9000)return fail('peer-unavailable');tRoom=setTimeout(chk,250);};chk();}};
+    for(const url of BROKERS){let c;try{c=mqtt.connect(url,{clientId:'vw_'+myId+'_'+clis.length,keepalive:20,reconnectPeriod:2000,connectTimeout:8000,clean:true,
+        will:{topic:T+myId,payload:'',qos:0,retain:false}});}catch(e){continue;}
+      clis.push(c);
+      c.on('connect',()=>c.subscribe(T+'+',{qos:0},err=>{if(!err)onReady();}));
+      c.on('message',(t,buf)=>{const id=t.slice(T.length);if(id===myId)return;if(!buf||!buf.length){others.delete(id);return;}
+        try{const p=JSON.parse(typeof buf==='string'?buf:new TextDecoder().decode(buf));others.set(id,{p,t:Date.now()});}catch(e){}});
+      c.on('error',()=>{});}
+    if(!clis.length)fail('network');
     const api={
-      presence(p){mine=p;const now=Date.now();
-        if(create){for(const [id,c] of conns){if(!c.open)continue;const m={[hubId]:mine};for(const [k,v] of others)if(k!==id&&now-v.t<6000)m[k]=v.p;try{c.send({t:'all',m});}catch(e){}}}
-        else if(hub&&hub.open){try{hub.send({t:'p',p});}catch(e){}}
-        return Promise.resolve();},
+      presence(p){if(left)return Promise.resolve();const now=Date.now();if(now-lastPub<90)return Promise.resolve();lastPub=now;
+        const msg=JSON.stringify(p);for(const c of clis)if(c.connected)try{c.publish(T+myId,msg,{qos:0});}catch(e){}return Promise.resolve();},
       peers(){const now=Date.now(),out=[];for(const [k,v] of others)if(now-v.t<6000)out.push({peer:k,kind:'viewer',sameTab:false,presence:v.p});return out;},
-      leave(){try{peer.destroy();}catch(e){}others.clear();return Promise.resolve();}};
-    peer.on('error',e=>{if(!done)fail(e);else if(e&&e.type==='peer-unavailable')others.clear();});
-    if(create){
-      peer.on('open',ok);
-      peer.on('connection',c=>{conns.set(c.peer,c);
-        c.on('data',d=>{if(d&&d.t==='p')others.set(c.peer,{p:d.p,t:Date.now()});});
-        c.on('close',()=>{conns.delete(c.peer);others.delete(c.peer);});});
-    }else{
-      peer.on('open',()=>{hub=peer.connect(hubId,{serialization:'json'});
-        hub.on('open',ok);
-        hub.on('data',d=>{if(!d||d.t!=='all')return;const now=Date.now();others.clear();for(const k in d.m)others.set(k,{p:d.m[k],t:now});});
-        hub.on('close',()=>{others.clear();if(net===api)showBanner('Host left the room');});});
-    }
+      leave(){left=true;for(const c of clis){try{if(c.connected)c.publish(T+myId,'',{qos:0});}catch(e){}setTimeout(()=>{try{c.end(true);}catch(e){}},300);}others.clear();return Promise.resolve();}};
   });}};
 }
 (async()=>{try{if(window.claude&&claude.use)room=await claude.use('room');}catch(e){room=null;}
-  if(!room&&!window.claude){try{if(!window.Peer)await loadScript(PEERJS_URL);if(window.Peer){room=p2pRoom();NETOK=NETOK_P2P;}}catch(e){}}
+  if(!room&&!window.claude){try{if(!window.mqtt)await loadScript(MQTT_URL);if(window.mqtt){room=webRoom();NETOK=NETOK_P2P;}}catch(e){}}
   roomReady=true;$('host').disabled=!room;
   $('netnote').textContent=room?NETOK:'Co-op could not load here. Solo works everywhere.';})();
 setTimeout(()=>{if(!roomReady)$('netnote').textContent='Still connecting co-op… solo is ready now.';},6000);
@@ -840,7 +839,11 @@ const CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 async function goNet(code,creating){
   $('netnote').textContent='Joining room '+code+'…';
   try{net=room.p2p?await room.join(code,creating):await room.join('vw-'+code.toLowerCase());}
-  catch(e){const t=e&&e.type;$('netnote').textContent=t==='peer-unavailable'?'No room with code '+code+'. Check the code and try again.':t==='unavailable-id'?'That code is taken. Press Host again.':t==='timeout'?'Could not reach room '+code+'. Check the code. Some networks block co-op.':t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'?'Could not reach the co-op server. Check your internet and try again.':t==='browser-incompatible'?'This browser does not support co-op. Try Chrome.':'Could not connect to the room ('+(t||(e&&e.message)||'error')+'). Try again.';net=null;return false;}
+  catch(e){const t=e&&e.type;$('netnote').textContent=
+    t==='peer-unavailable'?'Room '+code+' not found. Check the code, and make sure your friend pressed Host and is still in the game on this same website.':
+    t==='unavailable-id'?'That code is already in use. Press Host again.':
+    t==='network'?'Could not reach the co-op server. Your network may block it (school or work Wi-Fi). Try another network or mobile data.':
+    'Could not join ('+(t||(e&&e.message)||'error')+'). Try again.';net=null;return false;}
   roomCode=code;me.j=creating?Date.now():Date.now()+1e12;joinWait=creating?0:3;return true;
 }
 let sendT=0;
