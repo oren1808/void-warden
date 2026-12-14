@@ -126,6 +126,7 @@ body.cutting #pads,body.cutting #top,body.cutting #downmsg,body.cutting #banner{
 #cut .fl{position:absolute;inset:0;background:var(--c);opacity:0}
 #cut.on .fl{animation:cutfl .5s ease-out}
 @keyframes cutfl{0%{opacity:.7}100%{opacity:0}}
+#cut:not(.on) #cutX{display:none}
 #cutX{position:absolute;left:0;right:0;top:20vh;text-align:center;font:900 clamp(28px,8vw,72px) Cinzel,serif;color:#fff;text-shadow:0 0 30px var(--c),0 4px 12px #000;letter-spacing:.06em}
 #cut[data-k=flame] .lines{background:linear-gradient(0deg,rgba(255,80,10,.75),rgba(255,160,40,.25) 40%,transparent 70%);-webkit-mask:none;mask:none;animation:flick .12s steps(2) infinite}
 @keyframes flick{50%{opacity:.55}}
@@ -942,7 +943,7 @@ function cutProps(ch,pr){const x=me.x,z=me.z,R=()=>rnd(0,TAU);let a,r;
   const t=cutText(ch,pr);if(t!==cutLastTxt){cutLastTxt=t;$('cutX').textContent=t;}}
 function startCut(D){const C=CH[me.ch];cutEl.style.setProperty('--c',C.css);cutEl.dataset.k=CUTK[me.ch]||'void';cutLastTxt='';$('cutX').textContent='';$('cutH').textContent=C.name+' · Ultimate';$('cutU').textContent=D.n;
   cutTot=cutT=(net?D.charge:D.charge/.5)+.35;cutEl.classList.remove('on');void cutEl.offsetWidth;cutEl.classList.add('on');document.body.classList.add('cutting');sfx(80,400,.5,'sawtooth',.1);sfx(1200,2400,.3,'triangle',.06);}
-function endCut(){cutT=0;cutEl.classList.remove('on');document.body.classList.remove('cutting');}
+function endCut(){cutT=0;cutEl.classList.remove('on');cutLastTxt='';$('cutX').textContent='';document.body.classList.remove('cutting');}
 function tryCast(a){
   if(mode!=='play'||!G||G.st!=='play'||me.dn||me.charge>0)return;
   if(a===5){if(me.ult<100)return;}else if(a>0&&me.cd[a]>0)return;
