@@ -338,8 +338,8 @@ const CH=[
       {n:'Comet Dash',k:'dash',cd:2.5,col:0xffe27a,dist:20,w:3.6,dmg:700,comet:1,boomEnd:{r:7.5,dmg:850}},
       {n:'Claw Storm',k:'arc',cd:4,col:0xfff2b0,r:13,ang:360,dmg:760,knock:40,stun:2.5,claws:1},
       {n:'Nine Lives',k:'proj',cd:4,spd:24,dmg:420,size:1,col:0xffe27a,life:1.1,pierce:1,knock:20,stun:1,multi:9,spread:.698,style:'spiritcat',boom:{r:4.5,dmg:360},icon:'paw'}],
-  ult:{n:'Sky Cannon',k:'zone',col:0xffe27a,r:22,t:6,dps:1600,stun:1,strike:{every:.04,dmg:600,r:3.4,style:'skyray'},at:'target',style:'skybeam',charge:1,finale:{r:28,dmg:6000},
-       desc:'A giant golden laser beam blasts down from the sky and burns a huge area for six seconds, then explodes.'}}
+  ult:{n:'Sky Cannon',k:'zone',col:0xffe27a,r:70,t:6,dps:1600,stun:1,strike:{every:.04,dmg:600,r:3.4,style:'skyray'},at:'target',style:'skybeam',charge:1,finale:{r:70,dmg:6000},
+       desc:'A giant golden laser beam blasts down from the sky and burns the whole map for six seconds, then explodes.'}}
 ];
 const NCH=CH.length;
 const prof=Object.assign({lv:1,xp:0},store.get('vw-prof',{}));prof.lv=Math.max(1,prof.lv|0);prof.xp=Math.max(0,+prof.xp||0);
