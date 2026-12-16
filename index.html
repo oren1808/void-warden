@@ -314,16 +314,16 @@ const CH=[
   ult:{n:'Event Horizon',k:'well',col:0xe07bff,r:26,t:7,dps:130,end:1300,endR:12,pull:26,style:'blackhole',charge:1.2,
        desc:'Summons a giant black hole that pulls every monster in, crushes them, then explodes.'}}
 ,
- {name:'Flurry',title:'Iceberg Brawler',role:'Penguin boxer who skis and throws giant snowballs',css:'#7fe3ff',coat:0x1a1c2a,hp:250,sp:9.2,unlock:150,
-  basic:{n:'Snowball',k:'proj',cd:.24,spd:34,dmg:40,size:.6,col:0xeaf8ff,life:.8,knock:9,style:'snow',boom:{r:2.6,dmg:22},icon:'snow'},
-  ab:[{n:'Mega Snowball',k:'proj',cd:5,spd:16,dmg:260,size:3.2,col:0xeaf8ff,life:2,pierce:1,knock:40,stun:1,style:'snow',boom:{r:8.5,dmg:340,stun:2},icon:'snow'},
-      {n:'Avalanche',k:'proj',cd:8,spd:17,dmg:240,size:3,col:0xeaf8ff,life:2.4,pierce:1,knock:36,stun:1.5,style:'avalanche',wide:16,icon:'wave'},
-      {n:'Ski Rush',k:'dash',cd:4.5,col:0x7fe3ff,dist:18,w:3.2,dmg:230,ski:1,boomEnd:{r:6.5,dmg:280}},
-      {n:'Iceberg Slam',k:'aoe',cd:8,col:0x9fe6ff,r:8,dmg:300,knock:24,stun:2,at:'self',style:'iceberg'}],
-  ult:{n:'Million Fist Fury',k:'zone',col:0x7fe3ff,r:16,t:5,dps:110,stun:1,strike:{every:.012,dmg:80,r:3,style:'punch'},at:'self',style:'punches',charge:.8,finale:{r:18,dmg:1500},
+ {name:'Flurry',title:'Penguin King',role:'King of the penguins: a boxer who skis and throws giant snowballs',css:'#7fe3ff',coat:0x1a1c2a,hp:520,sp:10.4,unlock:150,
+  basic:{n:'Snowball',k:'proj',cd:.18,spd:36,dmg:130,size:.7,col:0xeaf8ff,life:.8,knock:12,style:'snow',boom:{r:3,dmg:70},icon:'snow'},
+  ab:[{n:'Mega Snowball',k:'proj',cd:2.5,spd:17,dmg:800,size:3.4,col:0xeaf8ff,life:2,pierce:1,knock:44,stun:1.5,style:'snow',boom:{r:9,dmg:1000,stun:2.5},icon:'snow'},
+      {n:'Avalanche',k:'proj',cd:4,spd:18,dmg:750,size:3,col:0xeaf8ff,life:2.4,pierce:1,knock:40,stun:2,style:'avalanche',wide:16,icon:'wave'},
+      {n:'Ski Rush',k:'dash',cd:2.5,col:0x7fe3ff,dist:20,w:3.6,dmg:700,ski:1,boomEnd:{r:7.5,dmg:850}},
+      {n:'Iceberg Slam',k:'aoe',cd:4,col:0x9fe6ff,r:10,dmg:950,knock:30,stun:2.5,at:'self',style:'iceberg'}],
+  ult:{n:'Million Fist Fury',k:'zone',col:0x7fe3ff,r:20,t:6,dps:330,stun:1,strike:{every:.012,dmg:300,r:3.4,style:'punch'},at:'self',style:'punches',charge:.8,finale:{r:24,dmg:5000},
        desc:'A million punches in five seconds, then one giant final punch that blasts everything around him.'}}
 ,
- {name:'Mochi',title:'Cloud Pup',role:'Fluffy white Maltese dog who barks, bites and summons a giant dog',css:'#ffb3d1',coat:0xf8f6f2,hp:300,sp:9.6,unlock:200,
+ {name:'Mochi',title:'Cloud Pup',role:'Fluffy white Maltese dog who barks, bites and summons a giant dog',css:'#ffb3d1',coat:0xf8f6f2,hp:300,sp:9.6,unlock:100,
   basic:{n:'Bark blast',k:'proj',cd:.24,spd:34,dmg:60,size:.7,col:0xffd6e8,life:.75,knock:10,style:'bark',boom:{r:2.6,dmg:33},icon:'paw'},
   ab:[{n:'Bone Boomerang',k:'proj',cd:5,spd:22,dmg:390,size:1.4,col:0xfff4e0,life:1.6,pierce:1,knock:36,stun:1.5,style:'bone',boom:{r:7,dmg:510,stun:2},icon:'bone'},
       {n:'Zoomies',k:'dash',cd:4.5,col:0xffb3d1,dist:18,w:3.2,dmg:345,paws:1,boomEnd:{r:6.5,dmg:420}},
@@ -439,10 +439,10 @@ const POST=(()=>{try{
   const lv=[0,1,2].map(()=>[new THREE.WebGLRenderTarget(1,1,{type:HF,depthBuffer:false}),new THREE.WebGLRenderTarget(1,1,{type:HF,depthBuffer:false})]);
   const qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qs=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
   const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',O={depthTest:false,depthWrite:false};
-  const bright=new THREE.ShaderMaterial({...O,uniforms:{t:{value:null}},vertexShader:vs,fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));gl_FragColor=vec4(c*smoothstep(1.,2.2,l),1.);}'});
+  const bright=new THREE.ShaderMaterial({...O,uniforms:{t:{value:null}},vertexShader:vs,fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));gl_FragColor=vec4(c*smoothstep(1.15,2.4,l),1.);}'});
   const blur=new THREE.ShaderMaterial({...O,uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:vs,fragmentShader:'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}'});
-  const comp=new THREE.ShaderMaterial({...O,uniforms:{t:{value:main.texture},b0:{value:lv[0][0].texture},b1:{value:lv[1][0].texture},b2:{value:lv[2][0].texture},k:{value:lo?.65:.8}},vertexShader:vs,
-    fragmentShader:'uniform sampler2D t,b0,b1,b2;uniform float k;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb+k*(texture2D(b0,vUv).rgb*.6+texture2D(b1,vUv).rgb*.8+texture2D(b2,vUv).rgb*1.);vec2 q=vUv-.5;c*=1.-dot(q,q)*.65;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+  const comp=new THREE.ShaderMaterial({...O,uniforms:{t:{value:main.texture},b0:{value:lv[0][0].texture},b1:{value:lv[1][0].texture},b2:{value:lv[2][0].texture},k:{value:lo?.55:.65}},vertexShader:vs,
+    fragmentShader:'uniform sampler2D t,b0,b1,b2;uniform float k;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb+k*(texture2D(b0,vUv).rgb*.75+texture2D(b1,vUv).rgb*.3+texture2D(b2,vUv).rgb*.08);vec2 q=vUv-.5;c*=1.-dot(q,q)*.65;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   let W=0,H=0;
   const size=()=>{const pr=renderer.getPixelRatio(),w=Math.max(1,Math.floor(innerWidth*pr)),h=Math.max(1,Math.floor(innerHeight*pr));if(w===W&&h===H)return;W=w;H=h;main.setSize(w,h);let d=lo?4:2;for(const [a,b] of lv){const lw=Math.max(1,Math.floor(w/d)),lh=Math.max(1,Math.floor(h/d));a.setSize(lw,lh);b.setSize(lw,lh);d*=2;}};
   const pass=(m,src,dst,dx,dy)=>{quad.material=m;m.uniforms.t.value=src;if(m===blur)blur.uniforms.d.value.set(dx/dst.width,dy/dst.height);renderer.setRenderTarget(dst);renderer.render(qs,qc);};
@@ -511,7 +511,7 @@ function makeHero(ch){
     const bk=mesh(geo.cone,M(0xffa020,0x6a3a00,.3),0,2.5,.42,.08,.25,.08);bk.rotation.x=Math.PI/2;body.add(bk);
     body.add(mesh(geo.sph,new THREE.MeshBasicMaterial({color:0x111111}),-.1,2.63,.33,.045),mesh(geo.sph,new THREE.MeshBasicMaterial({color:0x111111}),.1,2.63,.33,.045));
     body.add(mesh(geo.cyl,M(0x2a6aff,0x1a3aaa,.4),0,2.78,0,.33,.08,.33));const gl=M(0x9fe6ff,0x46c8ff,1);body.add(mesh(geo.box,gl,0,2.8,.29,.36,.1,.05));
-    const sc=mesh(geo.cyl,M(0xff3b3b),0,2.22,0,.38,.1,.38);body.add(sc);const tail=mesh(geo.box,M(0xff3b3b),.2,1.95,.3,.1,.4,.04);tail.rotation.z=.3;body.add(tail);
+    const sc=mesh(geo.cyl,M(0xff3b3b),0,2.22,0,.38,.1,.38);body.add(sc);{const gold=M(0xffd040,0x8a6000,.6),cr=new THREE.Group();cr.position.set(0,2.9,-.02);cr.rotation.z=-.1;cr.add(mesh(geo.cyl,gold,0,0,0,.24,.12,.24));for(let i=0;i<6;i++){const a=i/6*TAU;cr.add(mesh(geo.cone,gold,Math.cos(a)*.2,.15,Math.sin(a)*.2,.06,.2,.06));cr.add(mesh(geo.sph,i%2?M(0x46c8ff,0x1a8aff,.9):M(0xff4060,0xff2050,.8),Math.cos(a)*.2,.27,Math.sin(a)*.2,.035));}cr.add(mesh(geo.sph,M(0x9fe6ff,0x46c8ff,1),0,.02,.24,.05));body.add(cr);}const tail=mesh(geo.box,M(0xff3b3b),.2,1.95,.3,.1,.4,.04);tail.rotation.z=.3;body.add(tail);
     for(const sd of [-1,1]){const sk=mesh(geo.box,M(0x2a8aff,0x1a4aaa,.3),sd*.2,.03,.25,.14,.05,1.8);body.add(sk);body.add(mesh(geo.box,M(0xffa020),sd*.2,.08,.18,.2,.08,.32));}
     body.scale.setScalar(1.1);}
   if(ch===8){const hair=M(0x2a1a6a,0x6a3aff,.5);body.add(mesh(geo.sph,hair,0,2.74,-.05,.36,.26,.37));
@@ -533,8 +533,8 @@ function makeHero(ch){
     for(const [a,sd] of [[arm2L,-1],[arm2R,1]]){a.add(mesh(geo.cyl,coat,0,-.33,0,.1,.66,.1));a.add(mesh(geo.sph,handM,0,-.7,0,.12));a.rotation.z=sd*.55;body.add(a);}
     for(const a of [armL,armR,arm2L,arm2R]){const bl=mesh(geo.box,bm,0,(a===arm2L||a===arm2R)?-1.3:-1.45,.15,.05,1.4,.12);bl.rotation.x=.15;a.add(bl);a.add(mesh(geo.box,gd,0,(a===arm2L||a===arm2R)?-.76:-.88,.05,.28,.06,.12));}}
   if(ch===3){const bow=new THREE.Mesh(new THREE.TorusGeometry(.7,.04,4,16,Math.PI),M(0x9fffe0,0x5ff0c8,1));bow.position.set(0,-.8,0);bow.rotation.y=Math.PI/2;armL.add(bow);}
-  if(ch===0||ch===1||ch===7||ch===8||ch===11){cape=new THREE.Group();cape.position.set(0,2.2,-.32);const cm=new THREE.MeshStandardMaterial({color:ch===8?0x120a36:ch===11?0xffc23a:new THREE.Color(C.coat).multiplyScalar(.7).getHex(),emissive:ch===8?0x3a1a8a:ch===11?0x7a4a00:0,emissiveIntensity:.5,roughness:.8,flatShading:true,side:THREE.DoubleSide});
-    const cp=mesh(new THREE.PlaneGeometry(.95,1.7,1,3),cm,0,-.85,0);cape.add(cp);if(ch===8){const sm=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<10;i++)cape.add(mesh(geo.ico,sm,rnd(-.4,.4),rnd(-1.6,-.1),-.02,.03));}body.add(cape);}
+  if(ch===0||ch===1||ch===7||ch===8||ch===9||ch===11){cape=new THREE.Group();cape.position.set(0,2.2,-.32);const cm=new THREE.MeshStandardMaterial({color:ch===8?0x120a36:ch===11?0xffc23a:ch===9?0xc0182e:new THREE.Color(C.coat).multiplyScalar(.7).getHex(),emissive:ch===8?0x3a1a8a:ch===11?0x7a4a00:ch===9?0x400008:0,emissiveIntensity:.5,roughness:.8,flatShading:true,side:THREE.DoubleSide});
+    const cp=mesh(new THREE.PlaneGeometry(.95,1.7,1,3),cm,0,-.85,0);cape.add(cp);if(ch===9){const wt=M(0xffffff);cape.add(mesh(geo.box,wt,0,-1.68,.02,1,.14,.06));for(let i=0;i<5;i++)cape.add(mesh(geo.box,M(0x111111),(i-2)*.2,-1.68,.06,.04,.07,.02));}if(ch===8){const sm=new THREE.MeshBasicMaterial({color:0xffffff});for(let i=0;i<10;i++)cape.add(mesh(geo.ico,sm,rnd(-.4,.4),rnd(-1.6,-.1),-.02,.03));}body.add(cape);}
   const sh=mesh(geo.circle,new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:SHADOWS?.18:.35,depthWrite:false}),0,.03,0,.9);sh.rotation.x=-Math.PI/2;g.add(sh);
   const aura=new THREE.Mesh(new THREE.RingGeometry(.95,1.1,40),new THREE.MeshBasicMaterial({color:new THREE.Color(C.css),transparent:true,opacity:.55,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));aura.rotation.x=-Math.PI/2;aura.position.y=.05;g.add(aura);
   g.userData={body,armL,armR,legL,legR,arm2L,arm2R,orb,cape,aura,tail,ph:Math.random()*9,mv:0,lw:0,hit:0,ch,cut:-1};
