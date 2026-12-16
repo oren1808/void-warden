@@ -441,8 +441,9 @@ const ENV={};
 function setMoon(on){if(ENV.isMoon===on)return;ENV.isMoon=on;ENV.sky.material.uniforms.moon.value=on?1:0;ENV.earth.visible=on;ENV.craters.visible=on;ENV.moonObj.visible=!on;
   if(!ENV.ftex)ENV.ftex=ENV.floor.material.map;ENV.floor.material.map=on?ENV.mtex:ENV.ftex;ENV.floor.material.needsUpdate=true;ENV.floor.material.color.set(on?0xcfcfd4:0x9a9cba);for(const t of ENV.tiles||[])t.visible=!on;hemiL.color.set(on?0xdfe6ff:0x9fb0ff);hemiL.groundColor.set(on?0x202024:0x22123a);scene.fog.color.set(on?0x020204:0x0a0c24);if(ENV.motes)ENV.motes.material.color.set(on?0xdfe6ff:0x9fb4ff);
   if(on&&mode==='play'){setTimeout(()=>showBanner('THE MOON · Monsters x15'),1900);screenFlash('#dfe6ff',.6);}}
-let ULTREC={},eclipseOn=0;
-function comboCheck(ch,owner,gp){const now=performance.now();ULTREC[ch]={t:now,o:owner};const o=ULTREC[ch===9?11:9];if(o&&o.o!==owner&&now-o.t<5000){ULTREC={};royalEclipse(gp);}}
+let ULTREC={},eclipseOn=0,hintUntil=0;
+function comboCheck(ch,owner,gp){const now=performance.now();ULTREC[ch]={t:now,o:owner};const oc=ch===9?11:9,o=ULTREC[oc];if(o&&o.o!==owner&&now-o.t<10000){ULTREC={};hintUntil=0;royalEclipse(gp);return;}
+  const partner=(me.ch===oc&&owner!==meMesh)||[...remotes.values()].some(r=>r.ch===oc&&r.mesh!==owner);if(partner){hintUntil=now+4000;banner.textContent='COMBO! '+CH[oc].name+', use your ultimate now!';banner.style.opacity=1;bannerT=4;sfx(800,1600,.3,'triangle',.1);}}
 function royalEclipse(gp){eclipseOn=1;$('dark').style.opacity=.75;banner.textContent='ROYAL ECLIPSE';banner.style.opacity=1;bannerT=3;screenFlash('#ffffff',.7);shake=1.5;sfx(40,20,2,'sawtooth',.3);sfx(200,2600,1.4,'sine',.1);
   const g=new THREE.Group(),AM=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
   const b1=new THREE.Mesh(new THREE.CylinderGeometry(1,1,120,32,1,true),AM(0xffe27a,.35)),b2=new THREE.Mesh(new THREE.CylinderGeometry(1,1,120,32,1,true),AM(0x9fe6ff,.4)),b3=new THREE.Mesh(new THREE.CylinderGeometry(1,1,120,24,1,true),AM(0xffffff,.7));for(const b of [b1,b2,b3]){b.position.y=60;g.add(b);}
@@ -1128,10 +1129,10 @@ function stepCasts(dt){
       for(let q=0;q<4;q++){const a=rnd(0,TAU),r=rnd(3,D.r);part(Z.x+Math.cos(a)*r,.3,Z.z+Math.sin(a)*r,q%2?0xffe27a:0xffffff,0,rnd(6,14),0,.8,.16);}
       for(let q=0;q<2;q++){const a=rnd(0,TAU);part(Z.x+Math.cos(a)*4,rnd(1,8),Z.z+Math.sin(a)*4,0xffffff,Math.cos(a)*rnd(10,20),rnd(-2,4),Math.sin(a)*rnd(10,20),.5,.2);}
       shake=Math.max(shake,.55);B.pulse-=dt;if(B.pulse<=0&&Z.t>.5){B.pulse=.6;ringFx(Z.x,Z.z,D.r,0xffd040,.6,.3);ringFx(Z.x,Z.z,D.r*.55,0xffffff,.45,.35);screenFlash('rgba(255,220,120,.45)',.16);sfx(60,25,.4,'sawtooth',.16);}
-      if(!eclipseOn)banner.textContent='SKY CANNON';banner.style.opacity=1;bannerT=.4;}
+      if(!eclipseOn&&performance.now()>hintUntil)banner.textContent='SKY CANNON';banner.style.opacity=1;bannerT=.4;}
     if(D.style==='absolutezero'){const A=Z.mesh.userData.az;A.rg.rotation.z+=dt*.25;for(let q=0;q<4;q++){const a=rnd(0,TAU),r=rnd(0,D.r);part(Z.x+Math.cos(a)*r,rnd(6,12),Z.z+Math.sin(a)*r,0xffffff,rnd(-6,-3),-rnd(5,9),rnd(-1,1),1,.14);}
       shake=Math.max(shake,.3);A.pulse-=dt;if(A.pulse<=0&&Z.t>.5){A.pulse=1;ringFx(Z.x,Z.z,D.r*.8,0x9fe6ff,.6,.3);screenFlash('rgba(200,240,255,.5)',.18);sfx(70,30,.5,'sawtooth',.15);}
-      if(!eclipseOn)banner.textContent='ABSOLUTE ZERO';banner.style.opacity=1;bannerT=.4;}
+      if(!eclipseOn&&performance.now()>hintUntil)banner.textContent='ABSOLUTE ZERO';banner.style.opacity=1;bannerT=.4;}
     if(D.style==='allheroes'){if(Z.owner){Z.x=Z.owner.x;Z.z=Z.owner.z;Z.mesh.position.set(Z.x,0,Z.z);}const hs=Z.mesh.userData.hs;
       const up=Math.min(1,.6+age/.6,Z.t/.4);for(let k=0;k<hs.length;k++){const h=hs[k];h.userData.fly=h.userData.H*up+Math.sin(age*3+k)*.25;poseHero(h,0,0,0,false,0);h.userData.aura.visible=false;}
       if(Z.om)Z.om.userData.fly=6.5*up;
