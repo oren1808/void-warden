@@ -325,14 +325,14 @@ const CH=[
   ult:{n:'Absolute Zero',k:'zone',col:0x9fe6ff,r:26,t:6,dps:330,stun:1,strike:{every:.015,dmg:420,r:3.4,style:'icicle'},at:'self',style:'absolutezero',charge:.8,finale:{r:28,dmg:5000},
        desc:'The Penguin King freezes the whole arena. Giant icicles rain down for six seconds, then everything frozen shatters at once.'}}
 ,
- {name:'Mochi',title:'Cloud Pup',role:'Fluffy white Maltese dog who barks, bites and summons a giant dog',css:'#ffb3d1',coat:0xf8f6f2,hp:300,sp:9.6,unlock:100,
+ {name:'Mochi',title:'Cloud Pup',role:'Fluffy white Maltese dog who barks, bites and turns into a giant dog',css:'#ffb3d1',coat:0xf8f6f2,hp:300,sp:9.6,unlock:100,
   basic:{n:'Bark blast',k:'proj',cd:.24,spd:34,dmg:60,size:.7,col:0xffd6e8,life:.75,knock:10,style:'bark',boom:{r:2.6,dmg:33},icon:'paw'},
   ab:[{n:'Bone Boomerang',k:'proj',cd:5,spd:22,dmg:390,size:1.4,col:0xfff4e0,life:1.6,pierce:1,knock:36,stun:1.5,style:'bone',boom:{r:7,dmg:510,stun:2},icon:'bone'},
       {n:'Zoomies',k:'dash',cd:4.5,col:0xffb3d1,dist:18,w:3.2,dmg:345,paws:1,boomEnd:{r:6.5,dmg:420}},
       {n:'Big Howl',k:'arc',cd:8,col:0xffd6e8,r:11,ang:360,dmg:360,knock:32,stun:2,howl:1},
       {n:'Paw Pounce',k:'aoe',cd:8,col:0xffb3d1,r:8,dmg:450,knock:26,stun:2,delay:.6,at:'target',style:'paw',icon:'paw'}],
-  ult:{n:'Mega Pup',k:'zone',col:0xffb3d1,r:18,t:6,dps:165,stun:1,strike:{every:.03,dmg:300,r:3.2,style:'chomp'},at:'target',style:'giantdog',charge:1,finale:{r:20,dmg:2250},
-       desc:'Summons a giant Maltese that stomps and chomps every monster, then lands one huge final pounce.'}}
+  ult:{n:'Giant Mochi',k:'zone',col:0xffb3d1,r:14,t:9,dps:220,stun:.6,strike:{every:.04,dmg:320,r:3.2,style:'chomp'},at:'self',style:'giantdog',charge:1,finale:{r:20,dmg:2600},
+       desc:'Mochi grows into a giant dog for nine seconds. Walk around to stomp and chomp everything near you. You take much less damage while giant.'}}
 ,
  {name:'Bip Bip',title:'Sky Paw',role:'White cat king, the strongest hero: star whiskers, fish rockets, a cat tornado and a giant laser from the sky',css:'#ffe27a',coat:0xfbfaf7,hp:520,sp:10.6,unlock:250,
   basic:{n:'Star Whisker',k:'proj',cd:.18,spd:40,dmg:140,size:.75,col:0xffe27a,life:.7,knock:12,style:'starbolt',boom:{r:3,dmg:80},icon:'star'},
@@ -843,7 +843,7 @@ function setHero(ch){me.ch=ch;scene.remove(meMesh);meMesh=makeHero(ch);scene.add
 function resetMe(){const C=CH[me.ch];me.lv=1;me.xp=0;me.seenS=0;me.max=C.hp;me.hp=me.max;me.dn=false;me.dnT=0;me.sh=0;me.charge=0;me.ult=0;
   const a=rnd(0,TAU);me.x=Math.cos(a)*2;me.z=Math.sin(a)*2;me.cd=[0,0,0,0,0];}
 function clearWorld(){for(const v of views.values())scene.remove(v.mesh);views.clear();for(const v of eviews.values())scene.remove(v.mesh);eviews.clear();
-  for(const b of projs)scene.remove(b.mesh);projs.length=0;for(const w of wells)scene.remove(w.mesh);wells.length=0;for(const z of zones)scene.remove(z.mesh);zones.length=0;$('dark').style.opacity=0;}
+  for(const b of projs)scene.remove(b.mesh);projs.length=0;for(const w of wells)scene.remove(w.mesh);wells.length=0;for(const z of zones){scene.remove(z.mesh);if(z.om&&z.om.userData.giant){z.om.scale.setScalar(1);z.om.userData.giant=0;}}zones.length=0;$('dark').style.opacity=0;}
 
 /* ---------- host simulation ---------- */
 function playersList(){const L=[{x:me.x,z:me.z,dn:me.dn,sh:me.sh>0}];for(const r of remotes.values())L.push({x:r.x,z:r.z,dn:r.dn,sh:r.sh});return L;}
@@ -1118,7 +1118,8 @@ function doCast(c,owner,local){
       sfx(1200,300,.6,'triangle',.1);flashFx(px,2,pz,col,3,.25);
     }else if(D.style==='giantdog'){
       const ring=new THREE.Mesh(new THREE.RingGeometry(D.r-.5,D.r,64),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;m.add(ring);
-      const gd=makeHero(10);gd.scale.setScalar(3.6);gd.userData.aura.visible=false;m.add(gd);m.userData.giant=gd;screenFlash('#ffd6e8',.5);shake=1;sfx(120,60,1,'sawtooth',.15);setTimeout(()=>{sfx(500,250,.3,'square',.12);sfx(450,220,.3,'square',.1);},300);
+      for(let i=0;i<10;i++){const a=i/10*TAU,pw=new THREE.Group(),pm=new THREE.MeshBasicMaterial({color:0xff9ac8,transparent:true,opacity:.55,depthWrite:false});pw.add(mesh(geo.sph,pm,0,0,0,.9,.05,.8));for(let k=0;k<4;k++)pw.add(mesh(geo.sph,pm,(k-1.5)*.5,0,.95-Math.abs(k-1.5)*.15,.28,.05,.28));pw.position.set(Math.cos(a)*(D.r-1.6),.1,Math.sin(a)*(D.r-1.6));pw.rotation.y=-a+Math.PI/2;m.add(pw);}
+      for(let k=0;k<5;k++){let tt=-k*.12;fx.push(d2=>{tt+=d2;if(tt<0)return true;ringFx(owner.position.x,owner.position.z,4+k*3,k%2?0xffffff:0xff9ac8,.5,.3);return false;});}burst(owner.position.x,2,owner.position.z,0xffffff,40,14,.8,.4);screenFlash('#ffd6e8',.5);shake=1;sfx(120,60,1,'sawtooth',.15);setTimeout(()=>{sfx(500,250,.3,'square',.12);sfx(450,220,.3,'square',.1);},300);
     }else if(D.style==='allheroes'){
       const ring=new THREE.Mesh(new THREE.RingGeometry(D.r-.6,D.r,64),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;m.add(ring);
       const crew=new THREE.Group();const hs=makeCrew(crew);
@@ -1177,7 +1178,7 @@ function doCast(c,owner,local){
       m.add(mesh(new THREE.CylinderGeometry(1,1,.5,32),new THREE.MeshBasicMaterial({color:0x1a1630,transparent:true,opacity:.55,depthWrite:false}),0,20,0,D.r,1,D.r));
     }
     m.position.set(px,0,pz);m.scale.setScalar(.01);scene.add(m);
-    zones.push({x:px,z:pz,t:D.t,T:D.t,D,gp,mult,mesh:m,st:0,owner:D.style==='punches'||D.style==='allheroes'?owner.position:null,om:D.style==='allheroes'?owner:null});
+    zones.push({x:px,z:pz,t:D.t,T:D.t,D,gp,mult,mesh:m,st:0,owner:D.style==='punches'||D.style==='allheroes'||D.style==='giantdog'?owner.position:null,om:D.style==='allheroes'||D.style==='giantdog'?owner:null});
   }
 }
 function stepCasts(dt){
@@ -1218,7 +1219,11 @@ function stepCasts(dt){
         for(let q=0;q<3;q++){const a=rnd(0,TAU),r=rnd(0,15);part(Z.x+Math.cos(a)*r,rnd(10,18),Z.z+Math.sin(a)*r,q?0xffe27a:0xffffff,0,-rnd(8,16),0,.9,.14);}
         P.pulse-=dt;if(P.pulse<=0&&Z.t>.5){P.pulse=.9;ringFx(Z.x,Z.z,17,0xffd040,.55,.3);ringFx(Z.x,Z.z,10,0xffffff,.4,.35);burst(Z.x,.5,Z.z,0xd8c8a0,14,14,.6,.35);shake=Math.max(shake,.9);screenFlash('rgba(255,210,90,.6)',.22);sfx(55,25,.5,'sawtooth',.2);}}
       shake=Math.max(shake,.3);const n=Math.min(1e9,Math.round(1e9*Math.pow(age/Z.T,1.8)));banner.textContent=n.toLocaleString('en-US')+' PUNCHES';banner.style.opacity=1;bannerT=.4;}
-    if(D.style==='giantdog'){const gd=Z.mesh.userData.giant;Z.walk=(Z.walk||0)+dt*7;let dr=(Z.gry||0)-(gd.rotation.y||0);dr=Math.atan2(Math.sin(dr),Math.cos(dr));poseHero(gd,Z.walk,(gd.rotation.y||0)+dr*Math.min(1,dt*6),Math.sin(age*8)>.3?1:0,false,0);gd.position.y=Math.abs(Math.sin(age*5))*1.6;shake=Math.max(shake,.25);}
+    if(D.style==='giantdog'){if(Z.owner){const mv=Math.hypot(Z.owner.x-Z.x,Z.owner.z-Z.z);Z.x=Z.owner.x;Z.z=Z.owner.z;Z.mesh.position.set(Z.x,0,Z.z);Z.mv=(Z.mv||0)+mv;}
+      if(Z.om){const tg=Z.t<.5?1+2.6*Math.max(0,Z.t/.5):Math.min(3.6,1+age*5.2);Z.om.userData.giant=tg;Z.om.scale.setScalar(tg);if(Z.om.userData.aura)Z.om.userData.aura.visible=false;}
+      Z.sp=(Z.sp||0)-dt;if(Z.mv>2.4&&Z.sp<=0&&Z.t>.5){Z.mv=0;Z.sp=.3;ringFx(Z.x,Z.z,6,0xffb3d1,.4,.2);burst(Z.x,.4,Z.z,0xd8c8b0,10,8,.5,.3);shake=Math.max(shake,.7);sfx(70,30,.25,'sawtooth',.14);if(Z.gp&&G)for(const m of G.m){const ex=m.x-Z.x,ez=m.z-Z.z,d=Math.hypot(ex,ez)||.01;if(d<7+MT[m.t].r)hurt(m,500*Z.mult,ex/d*18,ez/d*18,.8);}}
+      Z.bk=(Z.bk||0)-dt;if(Z.bk<=0&&Z.t>.5){Z.bk=1.6;sfx(420,200,.25,'square',.12);sfx(380,180,.25,'square',.08);ringFx(Z.x,Z.z,10,0xffffff,.35,4);}
+      shake=Math.max(shake,.2);if(Z.om===meMesh&&!eclipseOn&&performance.now()>hintUntil){banner.textContent='GIANT MOCHI';banner.style.opacity=1;bannerT=.4;}}
     if(D.style==='punches'){if(Z.owner){Z.x=Z.owner.x;Z.z=Z.owner.z;Z.mesh.position.set(Z.x,0,Z.z);}Z.mesh.rotation.y+=dt*3;shake=Math.max(shake,.25);const n=Math.min(1e6,Math.round(1e6*Math.pow(age/Z.T,1.6)));banner.textContent=n.toLocaleString('en-US')+' PUNCHES';banner.style.opacity=1;bannerT=.4;}
     if(D.style==='catnado'){const tw=Z.mesh.userData.tw;tw.rotation.y+=dt*9;for(const [k,rr] of tw.children.entries())if(rr.geometry&&rr.geometry.type==='TorusGeometry')rr.position.x=Math.sin(age*6+k)*.5;
       for(let q=0;q<2;q++){const a=rnd(0,TAU),r=rnd(1,D.r);part(Z.x+Math.cos(a)*r,rnd(.5,10),Z.z+Math.sin(a)*r,q?0xffe27a:0xffffff,-Math.sin(a)*12,rnd(2,5),Math.cos(a)*12,.5,.18);}shake=Math.max(shake,.25);
@@ -1253,7 +1258,7 @@ function stepCasts(dt){
       else{const big=new THREE.Group();big.add(mesh(geo.box,M(0xff3b3b,0x8a1010,.5),0,0,0,3,2.6,3.2));big.add(mesh(geo.sph,GLOW(D.col),0,0,0,3));big.position.set(Z.x,1,Z.z);scene.add(big);let t=0;fx.push(dt=>{t+=dt;big.position.y=1+t*40;big.rotation.x=-t*3;if(t>.6){scene.remove(big);return false;}return true;});}
       screenFlash('#ffffff',.8);shake=1.4;sfx(40,20,1.2,'sawtooth',.3);banner.textContent=D.style==='skybeam'?'MAXIMUM POWER!':D.style==='allheroes'?'ONE BILLION!':D.style==='absolutezero'?'SHATTER!':'FINAL PUNCH!';if(D.style==='absolutezero'){for(let k=0;k<40;k++){const a=rnd(0,TAU),r=rnd(0,D.r);burst(Z.x+Math.cos(a)*r,rnd(1,4),Z.z+Math.sin(a)*r,k%2?0xdff6ff:0x7fe3ff,4,12,.8,.35);}}banner.style.opacity=1;bannerT=1.2;
       if(Z.gp&&G)for(const m of G.m){const ex=m.x-Z.x,ez=m.z-Z.z,d=Math.hypot(ex,ez)||.01;if(d<F.r+MT[m.t].r)hurt(m,F.dmg*Z.mult,ex/d*30,ez/d*30,2);}}
-    if(Z.t<=0){if(Z.om)Z.om.userData.fly=0;scene.remove(Z.mesh);zones.splice(i,1);if((D.style==='void'||D.style==='blades'||D.style==='allheroes'||D.style==='absolutezero'||D.style==='skybeam')&&!zones.some(z=>z.D.style==='void'||z.D.style==='blades'))$('dark').style.opacity=0;}}
+    if(Z.t<=0){if(Z.om){Z.om.userData.fly=0;if(D.style==='giantdog'){Z.om.scale.setScalar(1);Z.om.userData.giant=0;if(Z.om.userData.aura)Z.om.userData.aura.visible=true;}}scene.remove(Z.mesh);zones.splice(i,1);if((D.style==='void'||D.style==='blades'||D.style==='allheroes'||D.style==='absolutezero'||D.style==='skybeam')&&!zones.some(z=>z.D.style==='void'||z.D.style==='blades'))$('dark').style.opacity=0;}}
 }
 
 /* ---------- input ---------- */
@@ -1291,7 +1296,7 @@ function aim(){
 }
 let cutT=0,cutTot=0;const cutEl=$('cut');
 const CUTK=['void','flame','quake','storm','wave','scan','boom','slash','cosmic','snow','pup','cat'];
-function cutText(ch,pr){if(ch===5)return pr>.15?'TARGET LOCKED':'';if(ch===6)return pr<.3?'3':pr<.6?'2':pr<.9?'1':'BOOM!';if(ch===9)return pr<.45?'KNEEL.':'ABSOLUTE ZERO!';if(ch===8)return pr>.6?'∞':'';if(ch===10)return pr<.5?'':pr<.8?'WOOF!':'WOOF WOOF!';if(ch===11)return pr<.35?'MEOW.':pr<.7?'LOCKING ON…':'SKY CANNON!';return '';}
+function cutText(ch,pr){if(ch===5)return pr>.15?'TARGET LOCKED':'';if(ch===6)return pr<.3?'3':pr<.6?'2':pr<.9?'1':'BOOM!';if(ch===9)return pr<.45?'KNEEL.':'ABSOLUTE ZERO!';if(ch===8)return pr>.6?'∞':'';if(ch===10)return pr<.5?'':pr<.8?'WOOF!':'GROW!';if(ch===11)return pr<.35?'MEOW.':pr<.7?'LOCKING ON…':'SKY CANNON!';return '';}
 function cutCam(ch,pr,ry){const P=Math.PI,s=Math.sin;let a=ry-.7+pr*1.4,d=6-pr*2.2,y=1.6+pr*1.2,ly=2.1;
   if(ch===0){a=ry+.5-pr*1;d=4.2;y=.5+pr*.6;ly=2.7;}
   else if(ch===1){a=ry+1.7-pr*3.4;d=4.5;y=1.8;}
@@ -1348,7 +1353,7 @@ function fire(a,A){
 
 /* ---------- local player ---------- */
 const hurtEl=$('hurt');let hurtA=0;
-function damageMe(d){if(me.sh>0||me.dn||!G||G.st!=='play')return;if(MECH&&MECH.on&&MECH.role>=0)return;if(G.md==='endless'&&G.w>=50)d*=G.w>=100?20:15;me.hp-=d;hurtA=.8;if(meMesh)meMesh.userData.hit=.2;burst(me.x,1.6,me.z,0xff4d5e,5,4,.3,.15);shake=Math.max(shake,.2);sfx(160,70,.18,'square',.1);
+function damageMe(d){if(me.sh>0||me.dn||!G||G.st!=='play')return;if(MECH&&MECH.on&&MECH.role>=0)return;if(meMesh&&meMesh.userData.giant>1.2)d*=.3;if(G.md==='endless'&&G.w>=50)d*=G.w>=100?20:15;me.hp-=d;hurtA=.8;if(meMesh)meMesh.userData.hit=.2;burst(me.x,1.6,me.z,0xff4d5e,5,4,.3,.15);shake=Math.max(shake,.2);sfx(160,70,.18,'square',.1);
   if(me.hp<=0){me.hp=0;me.dn=true;me.dnT=8;burst(me.x,1.5,me.z,0x46c8ff,24,6,.8);}}
 function addProfXP(n){prof.xp+=n;while(prof.xp>=pNeed(prof.lv)){prof.xp-=pNeed(prof.lv);prof.lv++;
     const nu=CH.find(c=>c.unlock===prof.lv);setTimeout(()=>showBanner(nu?'Unlocked '+nu.name+'!':'Player level '+prof.lv),900);}
@@ -1598,7 +1603,7 @@ function frame(t){
   for(let i=fx.length-1;i>=0;i--)if(!fx[i](dt))fx.splice(i,1);
   stepParts(dt);stepDmg(rdt);
   if(mode==='play'&&!me.dn&&G){const a=aim();aimRing.visible=true;aimRing.position.set(a.tx,.06,a.tz);aimRing.rotation.z+=dt;}else aimRing.visible=false;
-  if(mode==='play'){const port=camera.aspect<1;const mk=MECH&&MECH.on?1.7:1,oy=(port?27:18)*mk,oz=(port?17:13)*mk;mechTick(rdt);camX+=(me.x-camX)*Math.min(1,dt*6);camZ+=(me.z-camZ)*Math.min(1,dt*6);
+  if(mode==='play'){const port=camera.aspect<1;const mk=MECH&&MECH.on?1.7:meMesh&&meMesh.userData.giant>1.2?1+(meMesh.userData.giant-1)*.25:1,oy=(port?27:18)*mk,oz=(port?17:13)*mk;mechTick(rdt);camX+=(me.x-camX)*Math.min(1,dt*6);camZ+=(me.z-camZ)*Math.min(1,dt*6);
     moonL.position.set(camX-20,40,camZ+10);moonL.target.position.set(camX,0,camZ);heroL.position.set(me.x,2.6,me.z);if(heroL._c!==me.ch){heroL._c=me.ch;heroL.color.set(CH[me.ch].css);}
     shake=Math.max(0,shake-dt*1.5);const s=shake*shake;camera.position.set(camX+rnd(-s,s),oy+rnd(-s,s),camZ+oz);camera.lookAt(camX,1,camZ);
     if(cutT>0){const el=cutTot-cutT,b=Math.min(1,el/.3,cutT/.35),e=b*b*(3-2*b),pr=clamp(el/cutTot,0,1),[ang,dist,cy,ly0]=cutCam(me.ch,pr,me.ry);cutProps(me.ch,pr);
