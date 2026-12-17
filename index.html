@@ -334,12 +334,12 @@ const CH=[
   ult:{n:'Giant Mochi',k:'zone',col:0xffb3d1,r:14,t:9,dps:220,stun:.6,strike:{every:.04,dmg:320,r:3.2,style:'chomp'},at:'self',style:'giantdog',charge:1,finale:{r:20,dmg:2600},
        desc:'Mochi grows into a giant dog for nine seconds. Walk around to stomp and chomp everything near you. You take much less damage while giant.'}}
 ,
- {name:'Bip Bip',title:'Sky Paw',role:'White cat king, the strongest hero: sun cannon shots, a giant comet, a supernova dash, a thunder storm and a giant laser from the sky',css:'#ffe27a',coat:0xfbfaf7,hp:520,sp:10.6,unlock:250,
-  basic:{n:'Sun Paw Cannon',k:'proj',cd:.22,spd:42,dmg:320,size:1.1,col:0xffd040,life:.7,knock:16,boom:{r:5,dmg:220},flashy:1,icon:'star'},
-  ab:[{n:'Cat Comet',k:'aoe',cd:3,col:0xff9a20,r:13,dmg:2600,knock:50,stun:2.5,delay:.7,at:'target',style:'meteor',msize:3.2,huge:1},
-      {n:'Supernova Dash',k:'dash',cd:3,col:0xffe27a,dist:26,w:5,dmg:1200,comet:1,blink:1,boomStart:{r:9,dmg:1000},boomEnd:{r:13,dmg:2000},huge:1},
-      {n:'Thunder Storm',k:'zone',cd:5,col:0xfff2b0,r:14,t:2.6,dps:400,stun:.5,strike:{every:.06,dmg:600,r:3,style:'thunder'},at:'target',style:'ring'},
-      {n:'Golden Paw Smash',k:'aoe',cd:6,col:0xffd040,r:17,dmg:3800,knock:60,stun:3,delay:.75,at:'target',style:'paw',gold:1,huge:1,icon:'paw'}],
+ {name:'Bip Bip',title:'Sky Paw',role:'Fast white cat king: rapid claws, quick dashes and short cooldowns, plus a giant laser from the sky',css:'#ffe27a',coat:0xfbfaf7,hp:520,sp:12,unlock:250,
+  basic:{n:'Quick Claws',k:'proj',cd:.1,spd:52,dmg:110,size:.7,col:0xfff2b0,life:.5,knock:6,multi:2,spread:.18,style:'claw',icon:'paw'},
+  ab:[{n:'Flash Step',k:'dash',cd:1,col:0xffe27a,dist:12,w:3,dmg:450,comet:1,blink:1,cdr:.4},
+      {n:'Spin Claws',k:'arc',cd:1.5,col:0xfff2b0,r:8,ang:360,dmg:550,knock:20,stun:.6,claws:1,cdr:.4},
+      {n:'Yarn Volley',k:'proj',cd:2,spd:30,dmg:400,size:1,col:0xff7ab8,life:1,pierce:1,knock:20,stun:.8,multi:3,spread:.45,style:'yarn',boom:{r:4,dmg:300},cdr:.4},
+      {n:'Golden Rush',k:'dash',cd:3,col:0xffd040,dist:20,w:4,dmg:900,blink:1,paws:1,zap:400,boomEnd:{r:8,dmg:900},cdr:.4,icon:'paw'}],
   ult:{n:'Sky Cannon',k:'zone',col:0xffe27a,r:70,t:6,dps:1600,stun:1,strike:{every:.04,dmg:600,r:3.4,style:'skyray'},at:'target',style:'skybeam',charge:1,finale:{r:70,dmg:6000},
        desc:'A giant golden laser beam blasts down from the sky and burns the whole map for six seconds, then explodes.'}}
 ];
@@ -1361,7 +1361,7 @@ function tryCast(a){
   if(a===5&&MECH&&MECH.role>=0)return;
   const D=slotDef(myCh(),a);const A=aim();me.ry=Math.atan2(A.dx,A.dz);
   if(a===5&&(me.ch===9||me.ch===11)&&partnerRec()){me.ult=0;fire(5,A);return;}
-  if(a===5)me.ult=0;else{me.cd[a]=D.cd;me.ult=Math.min(100,me.ult+6);}
+  if(a===5)me.ult=0;else{me.cd[a]=D.cd;me.ult=Math.min(100,me.ult+6);if(D.cdr)for(let k=1;k<5;k++)if(k!==a)me.cd[k]=Math.max(0,me.cd[k]-D.cdr);}
   if(D.charge){me.charge=D.charge;me.pend=a;me.pendAim=A;if(a===5){me.sh=Math.max(me.sh,D.charge+.2);startCut(D);sfx(100,800,D.charge,'sine',.12);}else sfx(200,700,.5,'sine',.08);return;}
   fire(a,A);
 }
